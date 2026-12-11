@@ -10,10 +10,18 @@
 
 **Project founder and founding architect:** Alexander Nikolaevich Romaskevich (RomaskevicH). [Authorship and contribution provenance](AUTHORS.md).
 
-LEGION is the planned **premium digital workforce of IMPERIAL Core**: flexible professional Nano Core Agent teams for authorized online work. Agents first pass simulated test scenarios, then require independent quality gates and actual scoped authorization before any real customer work. The public repository contains only a reproducible synthetic implementation and design.
+LEGION is the planned **commercial professional AI-agent workforce of IMPERIAL Core**: distinct specialist teams for authorized paid customer work. LEGION agents are separate from the Owner's internal Universal Nano Core Agents (NCA). Agents first pass simulated test scenarios, then require independent quality gates and actual scoped authorization before any real customer work. The public repository contains only a reproducible synthetic implementation and design.
 
 **Status: OFFLINE IMPLEMENTATION PILOT — no production agents, paid clients, real autonomous online work, or revenue verified.**  
 Evidence checkpoint: **31 October 2026** (GitHub Actions confirmation required on the exact revision).
+
+## Canonical workforce boundary
+
+**Universal Nano Core Agents (NCA)** are the internal team of the Owner and IMPERIAL Core, responsible for developing, operating, governing and protecting the ecosystem.
+
+**LEGION** is a distinct commercial professional AI-agent workforce, designed to perform paid customer assignments and generate revenue for IMPERIAL Core. It is not the Owner's internal NCA team. Shared software does not imply shared identity, membership, access or authority.
+
+Both operate within the Federated Multi-Orchestrator Architecture, with AI Passport, Enterprise Skills, Zero Trust, Guardian Core, Approval Gateway, Audit Ledger, Owner STOP, Public/Private Boundary and CRYPTO IMPERIAL Ecosystem Boundary. Client work does not grant access to the internal team or private core. These are architectural responsibilities, not a claim of live workers, paying customers or verified revenue.
 
 ## Founder and architectural authority
 
@@ -41,7 +49,7 @@ Run locally with Python 3.11+ and **no external dependencies, credentials or net
 
 The demo runs twelve deterministic cases, four synthetic workflow steps (three unattended and one reviewed), then activates the persistent global stop and proves further execution is blocked. Real-world effect execution and payments are absent.
 
-**Agent expiry:** internal NCA have finite lifetimes; commercial SALE_OFFER records may have no calendar expiry but no actual customer entitlement or paid license is issued. Task-level access always needs finite permissions in production. **Every agent can be stopped within authorized deployment boundaries**, including through local CLI and code; self-hosted customer controls must be defined by contract.
+**Agent expiry:** historical internal NCA reference records have finite lifetimes; commercial SALE_OFFER records may have no calendar expiry but no actual customer entitlement or paid license is issued. Task-level access always needs finite permissions in production. **Every agent can be stopped within authorized deployment boundaries**, including through local CLI and code; self-hosted customer controls must be defined by contract.
 
 ## Profession-specific policy exams — simulation stage 2
 
