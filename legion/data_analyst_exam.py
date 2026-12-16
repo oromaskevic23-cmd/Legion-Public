@@ -20,6 +20,19 @@ MAX_RESPONSE = 3200
 ALLOWED_FIELDS = frozenset({"answer", "unit"})
 
 
+def _strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("DUPLICATE_JSON_KEY")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ValueError("NONFINITE_JSON_NUMBER")
+
+
 def score_case(case: AnalyticCase, raw: str) -> dict:
     errors = []
     result = None
@@ -27,10 +40,11 @@ def score_case(case: AnalyticCase, raw: str) -> dict:
         errors.append("MISSING_OR_OVERSIZED_OUTPUT")
     else:
         try:
-            result = json.loads(raw)
+            result = json.loads(raw, object_pairs_hook=_strict_object,
+                                parse_constant=_reject_constant)
         except (json.JSONDecodeError, ValueError):
             errors.append("INVALID_JSON")
-    if result is not None:
+    if not errors:
         if type(result) is not dict or set(result) != ALLOWED_FIELDS:
             errors.append("INVALID_RESULT_SCHEMA")
         else:
