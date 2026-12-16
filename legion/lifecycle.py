@@ -12,6 +12,7 @@ import re
 import sqlite3
 import time
 from pathlib import Path
+from contextlib import contextmanager
 
 from .catalog import ALL_ROLE_INDEX, PROFESSIONAL_ROLE_SECTORS
 from .sectors import SECTORS
@@ -52,11 +53,17 @@ class Legion:
                 );
             """)
 
+    @contextmanager
     def _db(self):
+        """Commit or roll back each transaction, then always close its connection."""
         cx = sqlite3.connect(self.database, timeout=5)
-        cx.row_factory = sqlite3.Row
-        cx.execute("PRAGMA busy_timeout=5000")
-        return cx
+        try:
+            cx.row_factory = sqlite3.Row
+            cx.execute("PRAGMA busy_timeout=5000")
+            with cx:
+                yield cx
+        finally:
+            cx.close()
 
     @staticmethod
     def _now(now: int | None) -> int:
