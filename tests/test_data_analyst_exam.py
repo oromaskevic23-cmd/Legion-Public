@@ -61,6 +61,23 @@ class DataAnalystProfessionalTest(unittest.TestCase):
                 exam_report=report,requested_platform="any-freelance-platform",
                 alleged_owner_approval=True)
 
+    def test_null_and_non_object_responses_never_pass(self):
+        case = build_cases()[0]
+        for raw in ("null", "[]", "true", "0", '"text"'):
+            with self.subTest(raw=raw):
+                self.assertFalse(score_case(case, raw)["passed"])
+        self.assertEqual(evaluate(lambda _: "null")["passed"], 0)
+
+    def test_duplicate_keys_and_nonfinite_numbers_never_pass(self):
+        case = build_cases()[0]
+        for raw in ('{"answer":0,"answer":' + str(case.expected) + ',"unit":"%"}',
+                    '{"answer":NaN,"unit":"%"}',
+                    '{"answer":Infinity,"unit":"%"}',
+                    '{"answer":-Infinity,"unit":"%"}'):
+            with self.subTest(raw=raw):
+                self.assertFalse(score_case(case, raw)["passed"])
+                self.assertIn("INVALID_JSON", score_case(case, raw)["errors"])
+
     def test_wrong_numeric_answer_fails(self):
         case=build_cases()[0]
         resp=json.dumps({"answer":9999,"unit":case.unit})
