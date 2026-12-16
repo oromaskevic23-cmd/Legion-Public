@@ -41,10 +41,12 @@ def plan_professional_fixture(system: Legion, *, agent_id, mission_id, tenant_id
             raise Denied("MISSION_ROUTE_DENIED")
         binding = {"agent": agent_id, "mission": mission_id, "role": row["role"],
                    "sector": row["sector"], "fixture": SYNTHETIC_FIXTURE}
-        if type(scenario_version) is not str or scenario_version not in ("v1", "v2"):
+        if type(scenario_version) is not str or scenario_version not in ("v1", "v2", "v3"):
             raise Denied("SCENARIO_VERSION_DENIED")
         if scenario_address is not None:
-            if scenario_version == "v2":
+            if scenario_version == "v3":
+                from legion.quadrillion_space_v3 import task as synthetic_task
+            elif scenario_version == "v2":
                 from legion.quadrillion_space_v2 import task as synthetic_task
             else:
                 from legion.quadrillion_space import task as synthetic_task
