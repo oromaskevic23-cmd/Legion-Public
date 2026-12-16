@@ -22,7 +22,7 @@ def digest(value):
 
 def plan_professional_fixture(system: Legion, *, agent_id, mission_id, tenant_id,
                               orchestrator_id, allowed_missions, models,
-                              synthetic_approval=False, now=None, scenario_address=None):
+                              synthetic_approval=False, now=None, scenario_address=None, scenario_version="v1"):
     """Plan one immutable public fixture, subject to both local gates."""
     ts = system._now(now)
     if type(synthetic_approval) is not bool or not synthetic_approval:
@@ -41,8 +41,13 @@ def plan_professional_fixture(system: Legion, *, agent_id, mission_id, tenant_id
             raise Denied("MISSION_ROUTE_DENIED")
         binding = {"agent": agent_id, "mission": mission_id, "role": row["role"],
                    "sector": row["sector"], "fixture": SYNTHETIC_FIXTURE}
+        if type(scenario_version) is not str or scenario_version not in ("v1", "v2"):
+            raise Denied("SCENARIO_VERSION_DENIED")
         if scenario_address is not None:
-            from legion.quadrillion_space import task as synthetic_task
+            if scenario_version == "v2":
+                from legion.quadrillion_space_v2 import task as synthetic_task
+            else:
+                from legion.quadrillion_space import task as synthetic_task
             try:
                 scenario = synthetic_task(scenario_address)
             except ValueError:
