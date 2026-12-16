@@ -80,6 +80,32 @@ class VelionBridgeTests(unittest.TestCase):
         self.ready()
         self.deny("VELION_PLAN_DENIED", models=())
 
+    def test_addressed_scenario_binding(self):
+        from legion.catalog import ALL_ROLE_INDEX
+        from legion.quadrillion_space import CAPACITY, encode
+        role_slot = sorted(ALL_ROLE_INDEX).index("data-analyst")
+        self.system.register(agent_id="nca-address", role="data-analyst",
+                             sector="data-analysis", mission="synthetic-mission-000",
+                             lifetime_seconds=100, mission_lifetime_seconds=20, now=1000)
+        self.system.simulate("nca-address", now=1001)
+        self.system.activate_sandbox("nca-address", now=1002)
+        changes = dict(agent_id="nca-address", mission_id="synthetic-mission-000",
+                       tenant_id="synthetic-org-000",
+                       allowed_missions=frozenset({("synthetic-org-000", "domain-one",
+                                                   "synthetic-mission-000", "nca-address")}))
+        a = encode((0, 0, role_slot, 0, 0))
+        b = encode((0, 0, role_slot, 1, 0))
+        first = self.plan(**changes, scenario_address=a)
+        second = self.plan(**changes, scenario_address=b)
+        self.assertNotEqual(first["velion_receipt"]["input_sha256"],
+                            second["velion_receipt"]["input_sha256"])
+        self.assertFalse(first["production_authorized"])
+        self.deny("SCENARIO_BINDING_DENIED", **changes,
+                  scenario_address=encode((1, 0, role_slot, 0, 0)))
+        self.deny("SCENARIO_ADDRESS_DENIED", **changes, scenario_address=CAPACITY)
+        self.system.stop(scope="global", subject="*", reason="Synthetic stop")
+        self.deny("OWNER_KILL_SWITCH", **changes, scenario_address=a)
+
     def test_tampered_receipt(self):
         self.ready()
         with patch("legion.velion_bridge.plan_proposal", return_value={"stage":"EXECUTE"}):

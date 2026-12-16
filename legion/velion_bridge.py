@@ -22,7 +22,7 @@ def digest(value):
 
 def plan_professional_fixture(system: Legion, *, agent_id, mission_id, tenant_id,
                               orchestrator_id, allowed_missions, models,
-                              synthetic_approval=False, now=None):
+                              synthetic_approval=False, now=None, scenario_address=None):
     """Plan one immutable public fixture, subject to both local gates."""
     ts = system._now(now)
     if type(synthetic_approval) is not bool or not synthetic_approval:
@@ -41,6 +41,19 @@ def plan_professional_fixture(system: Legion, *, agent_id, mission_id, tenant_id
             raise Denied("MISSION_ROUTE_DENIED")
         binding = {"agent": agent_id, "mission": mission_id, "role": row["role"],
                    "sector": row["sector"], "fixture": SYNTHETIC_FIXTURE}
+        if scenario_address is not None:
+            from legion.quadrillion_space import task as synthetic_task
+            try:
+                scenario = synthetic_task(scenario_address)
+            except ValueError:
+                raise Denied("SCENARIO_ADDRESS_DENIED") from None
+            if (scenario["tenant_id"], scenario["mission_id"], scenario["role"]) != (
+                tenant_id, mission_id, row["role"]
+            ):
+                raise Denied("SCENARIO_BINDING_DENIED")
+            # Scenario labels never override real local lifecycle gates.
+            binding["scenario_address"] = scenario_address
+            binding["scenario_sha256"] = scenario["fixture_sha256"]
         try:
             task = Task(task_id="legion-" + digest(binding)[:32],
                         tenant_id=tenant_id, orchestrator_id=orchestrator_id,
