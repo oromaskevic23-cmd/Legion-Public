@@ -103,8 +103,24 @@ class VelionBridgeTests(unittest.TestCase):
         self.deny("SCENARIO_BINDING_DENIED", **changes,
                   scenario_address=encode((1, 0, role_slot, 0, 0)))
         self.deny("SCENARIO_ADDRESS_DENIED", **changes, scenario_address=CAPACITY)
+        from legion.quadrillion_space_v2 import BASE_CAPACITY, CAPACITY as EXPANDED_CAPACITY
+        expanded = 99 * BASE_CAPACITY + a
+        v2 = self.plan(**changes, scenario_address=expanded, scenario_version="v2")
+        self.assertNotEqual(v2["velion_receipt"]["input_sha256"],
+                            first["velion_receipt"]["input_sha256"])
+        self.assertFalse(v2["production_authorized"])
+        self.deny("SCENARIO_ADDRESS_DENIED", **changes, scenario_address=expanded)
+        self.deny("SCENARIO_ADDRESS_DENIED", **changes, scenario_address=EXPANDED_CAPACITY,
+                  scenario_version="v2")
+        self.deny("SCENARIO_VERSION_DENIED", **changes, scenario_address=a,
+                  scenario_version="v3")
+        self.deny("SCENARIO_BINDING_DENIED", **changes,
+                  scenario_address=99 * BASE_CAPACITY + encode((1, 0, role_slot, 0, 0)),
+                  scenario_version="v2")
         self.system.stop(scope="global", subject="*", reason="Synthetic stop")
         self.deny("OWNER_KILL_SWITCH", **changes, scenario_address=a)
+        self.deny("OWNER_KILL_SWITCH", **changes, scenario_address=expanded,
+                  scenario_version="v2")
 
     def test_tampered_receipt(self):
         self.ready()
