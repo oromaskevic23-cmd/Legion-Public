@@ -1,0 +1,36 @@
+name: LEGION VELION source integration
+
+on:
+  pull_request:
+    paths:
+      - 'legion/velion_bridge.py'
+      - 'legion/lifecycle.py'
+      - 'integration_tests/**'
+      - '.github/workflows/legion-velion.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout LEGION
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Checkout pinned public VELION source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: oromaskevic23-cmd/VELION-LLM-Public
+          ref: 971850eefbc86b54ae295dc6889d2699d54a0e82
+          path: vendor/velion
+          persist-credentials: false
+      - name: Verify exact VELION source revision
+        run: test "$(git -C vendor/velion rev-parse HEAD)" = 971850eefbc86b54ae295dc6889d2699d54a0e82
+      - name: Run offline bridge integration tests
+        env:
+          PYTHONPATH: vendor/velion/src
+        run: python3 -m unittest discover -s integration_tests -p 'test_velion_bridge.py' -v
