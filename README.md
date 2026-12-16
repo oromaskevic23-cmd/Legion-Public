@@ -135,6 +135,19 @@ Run the focused campaign without paid services or additional dependencies:
 
 The existing offline CI discovers this test automatically. Results must be established for the exact revision before claiming a pass. The campaign does not establish integration with a private IMPERIAL SIMULATOR service, distributed trust anchors, or production authorization.
 
+## Shared-store team and fleet simulation — 16 December 2026
+
+The [team and scale campaign](tests/test_simulator_team_scale.py) adds two dependency-free exercises against the actual offline lifecycle:
+
+- Combined squad, mission and agent STOP plus lease expiry; an unaffected agent continues bounded synthetic work until global STOP.
+- 1,000 logical agent records distributed across 10 synthetic missions and every catalog role. The expected result is 100 mission-scoped denials, 900 permitted synthetic steps, then 1,000 denials after global STOP and database reopen.
+
+Run with:
+
+    python3 -m unittest discover -s tests -p 'test_simulator_team_scale.py' -v
+
+This is a sequential shared-SQLite simulation, not distributed orchestration, throughput benchmarking, LLM training or deployed agents. The counts above are acceptance targets until CI passes on the exact revision. No network, real funds or production authorization are introduced.
+
 ## Architecture and governance
 
 Preserve the Federated Multi-Orchestrator Architecture, multiple organizational structures, professional teams and dynamic Nano Core Agents. AI Passport, Enterprise Skills, Guardian Core, Approval Gateway and Audit Ledger remain architectural requirements. Identity ≠ Authority; Capability ≠ Approval. Zero Trust, Deny by Default and Fail Closed apply across the Public / Private Boundary and CRYPTO IMPERIAL Ecosystem Boundary.
