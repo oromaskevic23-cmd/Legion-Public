@@ -135,6 +135,8 @@ class Legion:
                 raise Denied("OWNER_KILL_SWITCH")
             if cx.execute("SELECT 1 FROM kills WHERE scope='mission' AND subject=?", (mission,)).fetchone():
                 raise Denied("OWNER_KILL_SWITCH")
+            if cx.execute("SELECT 1 FROM kills WHERE scope='agent' AND subject=?", (agent_id,)).fetchone():
+                raise Denied("OWNER_KILL_SWITCH")
             try:
                 cx.execute("""INSERT INTO agents
                     (id,role,sector,squad,mission,product_class,expires_at,state)
