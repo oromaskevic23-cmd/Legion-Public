@@ -123,6 +123,18 @@ Run the separate cryptographic pilot:
     python -m pip install --requirement signed-requirements.txt
     python -m unittest discover -s signed_tests -p 'test_*.py' -v
 
+## Cross-role simulator fault campaign — 16 December 2026
+
+The [offline lifecycle fault campaign](tests/test_simulator_fault_campaign.py) exercises every registered role across twelve deterministic scenarios, including normal execution, denied external effects, fourth-step manual review, mission/agent expiry, missing leases, all four STOP scopes, STOP before agent registration, and peer-mission isolation. At the documented 62 role templates, this defines 744 role/scenario combinations; the test enumerates the actual catalog dynamically.
+
+Each combination starts with a disposable SQLite database. The campaign checks persisted decisions after reopening the database, unchanged work counters on denial, and local audit-chain consistency. The registration gate now rejects a previously stopped agent identifier. These are synthetic test fixtures, not deployed workers, independent audit, model training or commercial authority.
+
+Run the focused campaign without paid services or additional dependencies:
+
+    python3 -m unittest discover -s tests -p 'test_simulator_fault_campaign.py' -v
+
+The existing offline CI discovers this test automatically. Results must be established for the exact revision before claiming a pass. The campaign does not establish integration with a private IMPERIAL SIMULATOR service, distributed trust anchors, or production authorization.
+
 ## Architecture and governance
 
 Preserve the Federated Multi-Orchestrator Architecture, multiple organizational structures, professional teams and dynamic Nano Core Agents. AI Passport, Enterprise Skills, Guardian Core, Approval Gateway and Audit Ledger remain architectural requirements. Identity ≠ Authority; Capability ≠ Approval. Zero Trust, Deny by Default and Fail Closed apply across the Public / Private Boundary and CRYPTO IMPERIAL Ecosystem Boundary.
